@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart';
 
 import 'common/common.dart';
+import 'common/log_sanitizer.dart';
 import 'models/models.dart';
 import 'views/profiles/override_profile.dart';
 import 'package:fl_clash/common/app_localizations.dart';
@@ -1177,8 +1178,9 @@ class AppController {
   }
 
   Future<bool> exportLogs() async {
+    // 导出前再脱敏一次：兜住历史日志和任何绕过 addLog 的写入
     final logsRaw = _ref.read(logsProvider).list.map(
-          (item) => item.toString(),
+          (item) => sanitizeLogPayload(item.toString()),
         );
     final data = await Isolate.run<List<int>>(() async {
       final logsRawString = logsRaw.join("\n");

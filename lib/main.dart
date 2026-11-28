@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui';
 
+import 'package:fl_clash/common/secure_store.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/plugins/tile.dart';
 import 'package:fl_clash/plugins/vpn.dart';
@@ -31,6 +32,10 @@ RemoteTaskManager? remoteTaskManager;
 Future<void> main() async {
   globalState.isService = false;
   WidgetsFlutterBinding.ensureInitialized(); // 确保 Flutter 绑定已初始化
+
+  // 本地敏感数据（订阅 URL 等）的密钥，必须在读配置之前准备好。
+  // 优先从系统钥匙串取，取不到再用本地随机密钥文件。
+  await SecureStore.ensureKey();
 
   // Windows 平台 WebView 初始化
   if (Platform.isWindows) {

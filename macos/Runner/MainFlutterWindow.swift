@@ -1,4 +1,5 @@
 import Cocoa
+import Security
 import FlutterMacOS
 import window_manager
 import LaunchAtLogin
@@ -45,6 +46,7 @@ class MainFlutterWindow: NSWindow {
 
         installSplash()
         installSplashChannel(flutterViewController)
+        installKeystoreChannel(flutterViewController)
     }
 
     /// 启动画面。
@@ -123,6 +125,55 @@ class MainFlutterWindow: NSWindow {
             result(nil)
         }
         splashChannel = channel
+    }
+
+    /// 本地敏感数据（订阅 URL 等）的加密密钥，存在系统钥匙串里。
+    /// 密钥不写进二进制，配置目录被复制到别的机器也解不开。
+    private func installKeystoreChannel(_ controller: FlutterViewController) {
+        let channel = FlutterMethodChannel(
+            name: "mxycloud/keystore",
+            binaryMessenger: controller.engine.binaryMessenger
+        )
+        channel.setMethodCallHandler { call, result in
+            guard call.method == "key" else {
+                result(FlutterMethodNotImplemented)
+                return
+            }
+            result(MainFlutterWindow.loadOrCreateConfigKey())
+        }
+    }
+
+    private static func loadOrCreateConfigKey() -> String? {
+        let service = "com.mxycloud.app"
+        let account = "config-key"
+        let baseQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+        ]
+
+        var query = baseQuery
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var item: CFTypeRef?
+        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+           let data = item as? Data, data.count == 32 {
+            return data.base64EncodedString()
+        }
+
+        var bytes = [UInt8](repeating: 0, count: 32)
+        guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {
+            return nil
+        }
+        let data = Data(bytes)
+        var add = baseQuery
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemDelete(baseQuery as CFDictionary)
+        guard SecItemAdd(add as CFDictionary, nil) == errSecSuccess else {
+            return nil
+        }
+        return data.base64EncodedString()
     }
 
     private func hideSplash() {
