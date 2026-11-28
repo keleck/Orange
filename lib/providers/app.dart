@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/log_sanitizer.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/state.dart';
@@ -31,7 +32,11 @@ class Logs extends _$Logs with AutoDisposeNotifierMixin {
   }
 
   addLog(Log value) {
-    state = state.copyWith()..add(value);
+    // 落库前统一脱敏：链接里的 token、API key、邮箱、UUID 都会被抹掉
+    final sanitized = value.copyWith(
+      payload: sanitizeLogPayload(value.payload),
+    );
+    state = state.copyWith()..add(sanitized);
   }
 
   @override

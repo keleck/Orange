@@ -254,7 +254,7 @@ class AppController {
   }
 
   addLog(Log log) {
-    _ref.read(logsProvider).add(log);
+    _ref.read(logsProvider.notifier).addLog(log);
   }
 
   updateOrAddHotKeyAction(HotKeyAction hotKeyAction) {
