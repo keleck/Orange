@@ -483,10 +483,11 @@ class _UserCenterPageState extends ConsumerState<UserCenterPage> {
                 ),
                 child: Text(
                   appLocalizations.xboardPurchaseSubscription,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.fg(context),
+                    // 按钮是实色渐变底，文字必须白色
+                    color: Colors.white,
                     decoration: TextDecoration.none,
                   ),
                 ),

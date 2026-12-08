@@ -401,10 +401,19 @@ class _PlansViewState extends ConsumerState<PlansView> {
                   backgroundColor: Colors.transparent,
                 ),
       body: showPurchasePage
-          ? PlanPurchasePage(
-              plan: _selectedPlan!,
-              embedded: true,
-              onBack: _backToPlans,
+          // 内嵌模式自己不画 AppBar，但外层 AppBar 是透明的、
+          // 并且 extendBodyBehindAppBar 会让内容顶到最上面，
+          // 所以这里必须补上「状态栏 + 工具栏」的留白，
+          // 否则「购买套餐」标题会压在套餐卡片上（截图里的错位）。
+          ? Padding(
+              padding: EdgeInsets.only(
+                top: MediaQuery.of(context).padding.top + kToolbarHeight,
+              ),
+              child: PlanPurchasePage(
+                plan: _selectedPlan!,
+                embedded: true,
+                onBack: _backToPlans,
+              ),
             )
           : Container(
               decoration: AppColors.backgroundDecoration(context),

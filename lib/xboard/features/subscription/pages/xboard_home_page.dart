@@ -1015,7 +1015,7 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                                   children: [
                                     Icon(
                                       Icons.card_giftcard_rounded,
-                                      color: AppColors.fg(context),
+                                      color: Colors.white,
                                       size: 22,
                                     ),
                                     SizedBox(width: 12),
@@ -1025,17 +1025,17 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                                           ? appLocalizations.xboardRenewPlan
                                           : AppLocalizations.of(context)
                                               .xboardPurchasePlan,
-                                      style: TextStyle(
-                                        color: AppColors.fg(context),
+                                      style: const TextStyle(
+                                        color: Colors.white,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: 0.5,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    Icon(
+                                    const Icon(
                                       Icons.arrow_forward_rounded,
-                                      color: AppColors.fg(context),
+                                      color: Colors.white,
                                       size: 18,
                                     ),
                                   ],
@@ -1046,8 +1046,7 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                                   Text(
                                     '已于 ${_formatExpiredDate(domainSubscription!.expiredAt!)} 到期',
                                     style: TextStyle(
-                                      color: AppColors.fg(context)
-                                          .withValues(alpha: 0.8),
+                                      color: Colors.white.withValues(alpha: 0.9),
                                       fontSize: 12,
                                     ),
                                   ),
