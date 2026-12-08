@@ -31,15 +31,25 @@ import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart'; // 导入域名服�
 RemoteTaskManager? remoteTaskManager;
 
 Future<void> main() async {
+  // 全局拦截 print：SDK 和第三方库的日志不走 commonPrint，
+  // 只能在输出这一层统一脱敏，否则 [XBoardSDK] 这类日志仍会带完整域名和路径。
+  return runZoned(
+    _bootstrap,
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, line) {
+        parent.print(zone, sanitizeLogPayload(line));
+      },
+    ),
+  );
+}
+
+Future<void> _bootstrap() async {
   globalState.isService = false;
   WidgetsFlutterBinding.ensureInitialized(); // 确保 Flutter 绑定已初始化
 
   // 本地敏感数据（订阅 URL 等）的密钥，必须在读配置之前准备好。
   // 优先从系统钥匙串取，取不到再用本地随机密钥文件。
   await SecureStore.ensureKey();
-
-  // SDK 内部日志也走同一套脱敏（域名、路径、token 都不落盘）
-  SdkLogger.sanitizer = sanitizeLogPayload;
 
   // Windows 平台 WebView 初始化
   if (Platform.isWindows) {
