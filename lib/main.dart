@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui';
 
+import 'package:fl_clash/common/log_sanitizer.dart';
 import 'package:fl_clash/common/secure_store.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/plugins/tile.dart';
@@ -36,6 +37,9 @@ Future<void> main() async {
   // 本地敏感数据（订阅 URL 等）的密钥，必须在读配置之前准备好。
   // 优先从系统钥匙串取，取不到再用本地随机密钥文件。
   await SecureStore.ensureKey();
+
+  // SDK 内部日志也走同一套脱敏（域名、路径、token 都不落盘）
+  SdkLogger.sanitizer = sanitizeLogPayload;
 
   // Windows 平台 WebView 初始化
   if (Platform.isWindows) {

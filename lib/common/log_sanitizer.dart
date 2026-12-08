@@ -56,16 +56,33 @@ final RegExp _longTokenPattern = RegExp(
 
 String _maskUrl(Match match) {
   final scheme = match.group(1) ?? '';
-  var authority = match.group(2) ?? '';
-  final rest = match.group(3) ?? '';
-  // user:pass@host 形式，凭据整段抹掉
-  if (authority.contains('@')) {
-    authority = '$_mask@${authority.split('@').last}';
-  }
-  if (rest.isEmpty || rest == '/') {
-    return '$scheme$authority';
-  }
-  return '$scheme$authority/$_mask';
+  // 域名也一起抹掉：日志被截图/导出时，域名本身就是可用情报
+  return '${scheme}$_mask';
+}
+
+/// 裸域名（不带协议）也要抹掉，例如 `host: api.example.com, port: 443`
+final RegExp _domainPattern = RegExp(
+  r'\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:[a-zA-Z]{2,24})\b',
+);
+
+/// 这些不是域名，是文件名/扩展名，放过
+const Set<String> _fileExtensions = {
+  'dart', 'yaml', 'yml', 'json', 'bin', 'log', 'txt', 'md', 'lock',
+  'go', 'kt', 'swift', 'java', 'py', 'sh', 'gradle', 'plist',
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico',
+  'zip', 'jar', 'exe', 'dmg', 'apk', 'so', 'dll', 'dylib', 'ttf',
+  'xcodeproj', 'framework', 'app', 'pbxproj', 'xcconfig', 'entitlements',
+};
+
+String _maskDomain(Match match) {
+  final value = match.group(0)!;
+  final lastDot = value.lastIndexOf('.');
+  if (lastDot <= 0) return value;
+  final tld = value.substring(lastDot + 1).toLowerCase();
+  if (_fileExtensions.contains(tld)) return value;
+  // 版本号形式（1.2.3）不处理
+  if (RegExp(r'^[0-9.]+$').hasMatch(value)) return value;
+  return _mask;
 }
 
 /// 脱敏一条日志。已经是脱敏结果的文本再跑一次不会继续变化。
@@ -76,6 +93,7 @@ String sanitizeLogPayload(String? payload) {
   var text = payload;
 
   text = text.replaceAllMapped(_urlPattern, _maskUrl);
+  text = text.replaceAllMapped(_domainPattern, _maskDomain);
   text = text.replaceAllMapped(
     _sensitiveQueryPattern,
     (m) => '${m.group(1)}$_mask',

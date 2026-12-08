@@ -7,6 +7,8 @@ export 'logger_interface.dart';
 export 'console_logger.dart';
 export 'file_logger.dart';
 
+import 'package:fl_clash/common/log_sanitizer.dart';
+
 import 'logger_interface.dart';
 import 'console_logger.dart';
 
@@ -34,18 +36,18 @@ class XBoardLogger {
   // 便捷方法
 
   static void debug(String message, [Object? error, StackTrace? stackTrace]) {
-    _instance.debug(message, error, stackTrace);
+    _instance.debug(sanitizeLogPayload(message), error, stackTrace);
   }
 
   static void info(String message, [Object? error, StackTrace? stackTrace]) {
-    _instance.info(message, error, stackTrace);
+    _instance.info(sanitizeLogPayload(message), error, stackTrace);
   }
 
   static void warning(String message, [Object? error, StackTrace? stackTrace]) {
-    _instance.warning(message, error, stackTrace);
+    _instance.warning(sanitizeLogPayload(message), error, stackTrace);
   }
 
   static void error(String message, [Object? error, StackTrace? stackTrace]) {
-    _instance.error(message, error, stackTrace);
+    _instance.error(sanitizeLogPayload(message), error, stackTrace);
   }
 }

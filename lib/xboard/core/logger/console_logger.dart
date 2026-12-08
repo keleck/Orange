@@ -3,6 +3,8 @@
 /// 使用 Dart 原生 print 输出日志，不依赖任何外部包
 library;
 
+import 'package:fl_clash/common/log_sanitizer.dart';
+
 import 'logger_interface.dart';
 
 /// 控制台日志实现
@@ -81,8 +83,9 @@ class ConsoleLogger implements LoggerInterface {
 
     // 输出错误信息（保持格式一致）
     if (error != null) {
+      // 异常信息里经常带完整 URL，同样要脱敏
       // ignore: avoid_print
-      print('$prefix$timestamp$levelStr Error: $error$resetColor');
+      print('$prefix$timestamp$levelStr Error: ${sanitizeLogPayload('$error')}$resetColor');
     }
 
     // 输出堆栈跟踪（保持格式一致）
